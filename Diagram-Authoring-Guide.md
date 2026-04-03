@@ -131,6 +131,37 @@ encoder:
   height: 40             # default: 32
 ```
 
+#### `type: spec` — embed another spec as a component
+
+```yaml
+vgae_t: { type: spec, ref: vgae, scale: 0.5 }
+```
+
+Builds the referenced spec's graph and embeds it as a single composable element. The `ref` key maps to the `specs` map passed in `App.svelte`:
+
+```svelte
+<script>
+  import mainSpec from './spec.yaml';
+  import vgaeSpec from '../vgae/spec.yaml';
+  import gatSpec from '../gat/spec.yaml';
+  import { buildFromSpec, flatten } from '../../lib/diagram';
+
+  const { graph } = buildFromSpec(mainSpec, {
+    specs: { vgae: vgaeSpec, gat: gatSpec }
+  });
+  const data = flatten(graph);
+</script>
+```
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `ref` | yes | Key into the `specs` map |
+| `scale` | no | Shrink factor (e.g., `0.5` = half size). Scales positions and box dimensions. |
+
+This is how the architecture overview embeds actual model diagrams instead of labeled boxes. Each sub-spec is defined once and rendered three ways: standalone figure, scaled component in a parent, and click-to-expand detail panel.
+
+**Node naming**: Sub-spec nodes keep their original IDs. Ensure component keys don't collide across specs (e.g., don't name a component `input` in both parent and sub-spec). Bridges in the parent can reference sub-spec nodes directly (e.g., `from: enc, to: dec`).
+
 ### Layout Tree
 
 The `layout:` section is a recursive tree. Each node is one of:
