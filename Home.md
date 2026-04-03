@@ -1,80 +1,33 @@
-# kd-gat-paper
+# kd-gat-paper Wiki
 
-MyST paper: **"Adaptive Fusion of Graph-Based Ensembles for Automotive IDS"**. Two build targets from the same source tree.
+Development guides for the **Adaptive Fusion of Graph-Based Ensembles for Automotive IDS** paper repository.
+
+## Pages
+
+- [Development Setup](Development-Setup.md) — Prerequisites, local dev environment, quick start
+- [Figure Authoring](Figure-Authoring.md) — Creating and modifying interactive SveltePlot figures
+- [Architecture Diagrams](Architecture-Diagrams.md) — Using the graphology → SveltePlot diagram library
+- [Diagram Authoring Guide](Diagram-Authoring-Guide.md) — Spec-driven YAML diagrams: format, layout tree, `type: spec` embedding, tuning
+- [Data Pipeline](Data-Pipeline.md) — How data flows from KD-GAT experiments to the paper
+- [Table Authoring](Table-Authoring.md) — Declarative table specs and the build script
+- [Candidacy Build](Candidacy-Build.md) — Candidacy report vs paper build, combined pages, PDF export
+- [Deployment and CI](Deployment-and-CI.md) — CI pipeline, GitHub Pages, curve.space, TMLR submission
+- [TMLR Export](TMLR-Export.md) — How the MyST AST serializer produces the Distill-layout submission
 
 ## Build Targets
 
-| Target | Config | Deployed to | What |
-|--------|--------|-------------|------|
-| **Paper** | `myst.yml` | [GitHub Pages](https://frenken-lab.github.io/kd-gat-paper/) (TMLR Distill + figures) | TMLR submission |
-| **Candidacy** | `myst.candidacy.yml` | [rob.curve.space](https://rob.curve.space) | Superset report (all paper content + candidacy extensions) |
+| Target | Config | Deployed to |
+|--------|--------|-------------|
+| Paper | `myst.yml` | [GitHub Pages](https://frenken-lab.github.io/kd-gat-paper/) |
+| Candidacy (web) | `myst.candidacy.yml` | [rob.curve.space](https://rob.curve.space) |
+| Candidacy (PDF) | `myst.candidacy.yml` | CI artifact |
 
-## Quick Commands
+## Quick Reference
 
 ```bash
-make figures        # Build interactive figures → _build/figures/*.html
-make tables         # Build markdown tables from CSV + spec.yaml
-make site           # MyST build (depends on figures + tables)
-make dev            # MyST live reload
-make tmlr           # TMLR Beyond PDF submission export
-make all            # data → figures → tables → site
+make dev            # Paper live-reload
+make candidacy-dev  # Candidacy live-reload
+make candidacy-pdf  # Typst PDF
+make figures        # Build all interactive figures
+make all            # Full pipeline: data → figures → tables → site
 ```
-
-## Architecture
-
-```
-Content (MyST .md)
-  ├── Interactive figures (Svelte + SveltePlot)
-  │     └── spec.yaml → buildFromSpec → flatten → SveltePlot marks
-  ├── Tables (CSV + spec.yaml → markdown via build.py)
-  └── References (BibTeX)
-      ↓
-  myst build → _build/site/
-      ↓
-  GitHub Pages (paper)  |  curvenote deploy (candidacy)
-```
-
-### Data Pipeline
-
-```
-KD-GAT eval artifacts
-  → export_paper_data.py → ESS → validate (schemas.yaml)
-  → data/csv/ + interactive figures
-  → myst build → deploy
-```
-
-### Interactive Figures
-
-All architecture diagrams are **spec-driven YAML** — see **[[Diagram Authoring Guide]]** for how to write, edit, and build them. Data-driven figures (attention, CKA, fusion, etc.) import `data.json` directly.
-
-| Figure | Type | Source |
-|--------|------|--------|
-| architecture | spec-driven | `spec.yaml` → `buildFromSpec` |
-| gat | spec-driven | `spec.yaml` → `buildFromSpec` |
-| kd-gat | spec-driven | `spec.yaml` → `buildFromSpec` |
-| kd-vgae | spec-driven | `spec.yaml` → `buildFromSpec` |
-| vgae | spec-driven | `spec.yaml` → `buildFromSpec` |
-| gat-layer | composition | primitives in `App.svelte` (pre-spec, uses `hstack` + `connectContainers`) |
-| graph-base | composition | primitives in `App.svelte` |
-| attention | data-driven | `data.json` → SveltePlot |
-| cka | data-driven | `data.json` → SveltePlot |
-| fusion | data-driven | `data.json` → SveltePlot |
-| reconstruction | data-driven | `data.json` → SveltePlot |
-| umap | data-driven | `data.json` → SveltePlot |
-
-### Tech Stack
-
-| Layer | Tool |
-|-------|------|
-| Paper authoring | MyST Markdown |
-| Interactive figures | SveltePlot 0.12 (grammar-of-graphics) + graphology |
-| Diagram composition | `interactive/src/lib/diagram/` — spec parser, pipeline, bridge, etc. |
-| Build | Vite 6 + vite-plugin-singlefile (each figure → self-contained HTML) |
-| Tables | `data/tables/spec.yaml` + `data/tables/build.py` |
-| Validation | `data/schemas.yaml` |
-| TMLR export | `export/tmlr/build.py` (AST serializer) |
-| CI/CD | GitHub Actions |
-
-## Wiki Pages
-
-- **[[Diagram Authoring Guide]]** — How to write spec-driven diagrams (YAML reference, layout tree, colors, tuning)
